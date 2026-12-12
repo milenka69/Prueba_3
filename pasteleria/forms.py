@@ -1,7 +1,42 @@
 from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm
 from django.utils import timezone
 
 from .models import Encargos
+
+User = get_user_model()
+
+
+class RegistroForm(UserCreationForm):
+    """Formulario público de registro de cuentas de usuario."""
+
+    first_name = forms.CharField(
+        label='Nombre',
+        max_length=150,
+        required=True,
+    )
+    email = forms.EmailField(
+        label='Correo electrónico',
+        max_length=254,
+        required=True,
+        error_messages={'invalid': 'Ingresa un correo electrónico válido.'},
+    )
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'first_name', 'email', 'password1', 'password2')
+        labels = {
+            'username': 'Nombre de usuario',
+        }
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'Ya existe una cuenta registrada con este correo electrónico.'
+            )
+        return email
 
 
 class EncargoForm(forms.ModelForm):

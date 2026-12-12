@@ -113,10 +113,20 @@
         text-align: center;
     }
     .empty-state h2 { margin: 0 0 8px; color: var(--ink); font-family: Georgia, serif; }
+    .site-message {
+        margin: 0 0 24px;
+        padding: 16px;
+        border-radius: 8px;
+        background: #edf6ee;
+        color: #28582e;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
+{% for message in messages %}
+    <p class="site-message" role="status">{{ message }}</p>
+{% endfor %}
 <section class="intro">
     <p class="eyebrow">Hecho con dedicación</p>
     <h1>Nuestro catálogo</h1>

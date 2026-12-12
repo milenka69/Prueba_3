@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.db import transaction
 from django.views.decorators.http import require_safe
 
-from .forms import EncargoForm
+from .forms import EncargoForm, RegistroForm
 from .models import Encargos, Linea, Producto
 
 
@@ -89,3 +89,15 @@ def comprobante(request, encargo_id):
     if total is None:
         total = encargo.producto.precio * encargo.unidadesApedir
     return render(request, 'comprobante.html', {'encargo': encargo, 'total': total})
+
+
+def registro(request):
+    """Permite a cualquier visitante crear una cuenta sin iniciar sesión."""
+    form = RegistroForm(request.POST if request.method == 'POST' else None)
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Tu cuenta fue creada correctamente.')
+        return redirect('catalogo')
+
+    return render(request, 'registro.html', {'form': form})

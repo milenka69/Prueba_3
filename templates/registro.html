@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear cuenta | Pastelería{% endblock %}
+
+{% block extra_head %}
+<style>
+    .back-link { display: inline-block; margin-bottom: 24px; color: var(--muted); text-decoration: none; }
+    .back-link:hover { color: var(--accent); }
+    .register-form { max-width: 620px; margin: 0 auto; padding: clamp(20px, 5vw, 36px); background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 40px rgb(50 37 31 / 7%); }
+    .register-form h1 { margin-top: 0; font-family: Georgia, serif; font-weight: 500; }
+    .register-copy { margin: 0 0 24px; color: var(--muted); }
+    .form-field { display: grid; gap: 8px; margin-bottom: 20px; }
+    .register-form label { font-weight: 600; }
+    .register-form input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+    .register-form input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .register-form .helptext { color: var(--muted); font-size: .9rem; }
+    .register-form .helptext ul { margin: 4px 0 0; padding-left: 18px; }
+    .register-form button { padding: 12px 20px; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+    .register-form button:hover { background: #7d3e29; }
+    .errorlist { margin: 0; padding: 0; list-style: none; color: #a12121; font-size: .9rem; }
+    .register-form input[aria-invalid="true"] { border-color: #a12121; }
+</style>
+{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'catalogo' %}">← Volver al catálogo</a>
+<section class="register-form" aria-labelledby="registro-title">
+    <h1 id="registro-title">Crear cuenta</h1>
+    <p class="register-copy">Completa tus datos para registrarte en la pastelería.</p>
+    <form method="post" action="{% url 'registro' %}" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="errorlist" id="{{ field.auto_id }}_error" role="alert">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                {% if field.help_text %}
+                    <div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit">Crear cuenta</button>
+    </form>
+</section>
+{% endblock %}
