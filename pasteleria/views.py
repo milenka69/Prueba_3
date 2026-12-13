@@ -1,10 +1,11 @@
+from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.db import transaction
 from django.views.decorators.http import require_safe
 
-from .forms import EncargoForm, RegistroForm
+from .forms import EncargoForm, RegistroForm, InicioSesionForm
 from .models import Encargos, Linea, Producto
 
 
@@ -101,3 +102,28 @@ def registro(request):
         return redirect('catalogo')
 
     return render(request, 'registro.html', {'form': form})
+
+def inicio_sesion(request):
+    """Permite a cualquier visitante iniciar sesión en su cuenta."""
+    form = InicioSesionForm(request.POST if request.method == 'POST' else None)
+
+    if request.method == 'POST' and form.is_valid():
+        username = form.cleaned_data['username']
+        email = form.cleaned_data['email']
+        password = form.cleaned_data['password']
+
+        user = authenticate(request, username=username, email=email, password=password)
+        if user is not None:
+            login(request, user)
+            messages.success(request, 'Has iniciado sesión correctamente.')
+            return redirect('catalogo')
+        else:
+            form.add_error(None, 'Nombre de usuario, correo electrónico o contraseña incorrectos.')
+
+    return render(request, 'inicio_sesion.html', {'form': form})
+
+def cerrar_sesion(request):
+    """Permite a un usuario autenticado cerrar sesión."""
+    logout(request)
+    messages.success(request, 'Has cerrado sesión correctamente.')
+    return redirect('catalogo')

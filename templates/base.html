@@ -70,8 +70,14 @@
         <div class="header-inner">
             <a class="brand" href="{% url 'catalogo' %}">Pastelería</a>
             <nav class="main-nav" aria-label="Menú principal">
+                {% if user.is_authenticated %}
+                    <span>Bienvenido, {{ user.username }}</span>
+                    <a href="{% url 'cerrar_sesion' %}">Cerrar sesión</a>
+                {% else %}
+                    <a href="{% url 'registro' %}">Crear cuenta</a>
+                    <a href="{% url 'inicio_sesion' %}">Iniciar sesión</a>
+                {% endif %}
                 <a href="{% url 'catalogo' %}">Catálogo</a>
-                <a href="{% url 'registro' %}">Crear cuenta</a>
             </nav>
         </div>
     </header>

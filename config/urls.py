@@ -27,6 +27,8 @@ urlpatterns = [
     path('producto/<int:producto_id>/encargar/', views.encargar, name='encargar'),
     path('encargo/<int:encargo_id>/comprobante/', views.comprobante, name='comprobante'),
     path('registro/', views.registro, name='registro'),
+    path('inicio_sesion/', views.inicio_sesion, name = 'inicio_sesion'),
+    path('cerrar_sesion/', views.cerrar_sesion, name='cerrar_sesion'),
 ]
 
 if settings.DEBUG:

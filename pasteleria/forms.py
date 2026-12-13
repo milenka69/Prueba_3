@@ -38,6 +38,43 @@ class RegistroForm(UserCreationForm):
             )
         return email
 
+class InicioSesionForm(forms.Form):
+    """Formulario de inicio de sesión de usuario."""
+
+    username = forms.CharField(
+        label='Nombre de usuario',
+        max_length=150,
+        required=True,
+    )
+    email = forms.EmailField(
+        label='Correo electrónico',
+        max_length=254,
+        required=True,
+        error_messages={'invalid': 'Ingresa un correo electrónico válido.'},
+    )
+    password = forms.CharField(
+        label='Contraseña',
+        widget=forms.PasswordInput,
+        required=True,
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        username = cleaned_data.get('username')
+        email = cleaned_data.get('email')
+        password = cleaned_data.get('password')
+
+        if username and email and password:
+            try:
+                user = User.objects.get(username=username, email=email)
+            except User.DoesNotExist:
+                raise forms.ValidationError(
+                    'Nombre de usuario o correo electrónico incorrectos.'
+                )
+            if not user.check_password(password):
+                raise forms.ValidationError('Contraseña incorrecta.')
+
+        return cleaned_data
 
 class EncargoForm(forms.ModelForm):
     fecharetiro = forms.DateField(
