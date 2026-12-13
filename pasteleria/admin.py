@@ -16,10 +16,10 @@ class ProductoAdmin(admin.ModelAdmin):
 
 @admin.register(Encargos)
 class EncargosAdmin(admin.ModelAdmin):
-    list_display = ("codigo", "producto", "nombre", "unidadesApedir", "fecharetiro")
-    list_select_related = ("producto",)
+    list_display = ("codigo", "producto", "usuario", "nombre", "unidadesApedir", "fecharetiro")
+    list_select_related = ("producto", "usuario")
     list_filter = ("producto__nombre", "fecharetiro")
-    search_fields = ("nombre", "correo")
+    search_fields = ("nombre", "correo", "usuario__username")
 
     def codigo(self, obj):
         return obj.producto_id

@@ -95,12 +95,8 @@ class EncargoForm(forms.ModelForm):
 
     class Meta:
         model = Encargos
-        fields = ['nombre', 'correo', 'fecharetiro', 'unidadesApedir']
-        labels = {'nombre': 'Nombre', 'correo': 'Correo electrónico',
-                  'fecharetiro': 'Fecha de retiro'}
-        error_messages = {
-            'correo': {'invalid': 'Ingresa un correo electrónico válido.'},
-        }
+        fields = ['fecharetiro', 'unidadesApedir']
+        labels = {'fecharetiro': 'Fecha de retiro'}
     def clean_fecharetiro(self):
         fecha = self.cleaned_data['fecharetiro']
         if fecha < timezone.localdate():

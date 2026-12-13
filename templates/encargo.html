@@ -18,6 +18,7 @@
     .order-form button { padding: 12px 20px; background: var(--accent); color: #fff; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
     .errorlist { margin: 0; padding: 0; list-style: none; color: #a12121; font-size: .9rem; }
     .order-form input[aria-invalid="true"] { border-color: #a12121; }
+    .order-success { margin: 0 0 24px; padding: 16px; background: #edf6ee; color: #28582e; border-radius: 8px; }
     .date-control { position: relative; }
     .date-control > input { padding-right: 56px; }
     .date-calendar { position: absolute; top: 0; right: 0; bottom: 0; width: 48px; display: grid; place-items: center; color: var(--accent); border-left: 1px solid var(--line); border-radius: 0 8px 8px 0; }
@@ -30,10 +31,13 @@
 
 {% block content %}
 <a class="back-link" href="{% url 'detalle' producto.id %}">← Volver al detalle del producto</a>
+{% for message in messages %}
+    <p class="order-success" role="status">{{ message }}</p>
+{% endfor %}
 <section class="order-form" aria-labelledby="encargo-title">
     <h1 id="encargo-title">Encargar producto</h1>
     <p class="order-product">{{ producto.nombre }} · {{ producto.precio|pesos_chilenos }} por unidad</p>
-    <p>Ingrese sus datos para encargar, solo puede encargar un maximo de 3 unidades </p>
+    <p>Solo puedes encargar un máximo de 3 unidades. El encargo quedará registrado a nombre de <strong>{{ user.get_full_name|default:user.username }}</strong>{% if user.email %} ({{ user.email }}){% endif %}.</p>
     <form method="post" action="{% url 'encargar' producto.id %}" novalidate>
         {% csrf_token %}
         {{ form.non_field_errors }}

@@ -31,7 +31,7 @@ class RegistroTests(TestCase):
             'password2': 'Pasteleria2026!',
         }
 
-    def test_catalogo_y_detalle_siguen_publicos_sin_menu_de_sesion(self):
+    def test_catalogo_y_detalle_siguen_publicos(self):
         catalogo = self.client.get(reverse('catalogo'))
         detalle = self.client.get(reverse('detalle', args=[self.producto.pk]))
 
@@ -39,8 +39,6 @@ class RegistroTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, f'href="{self.url}"')
             self.assertContains(response, 'Crear cuenta')
-            self.assertNotContains(response, 'Iniciar sesión')
-            self.assertNotContains(response, 'Cerrar sesión')
 
         self.assertContains(catalogo, self.producto.nombre)
         self.assertContains(detalle, self.producto.descripcion)
@@ -51,8 +49,6 @@ class RegistroTests(TestCase):
         for campo in ('username', 'first_name', 'email', 'password1', 'password2'):
             self.assertContains(response, f'name="{campo}"')
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
-        self.assertNotContains(response, 'Iniciar sesión')
-        self.assertNotContains(response, 'Cerrar sesión')
 
     def test_crea_cuenta_valida_sin_sesion(self):
         response = self.client.post(self.url, self.datos_validos, follow=True)

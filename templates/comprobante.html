@@ -28,6 +28,7 @@
         <dt>Código del encargo</dt><dd>{{ encargo.pk }}</dd>
         <dt>Producto</dt><dd>{{ encargo.producto.nombre }}</dd>
         <dt>Nombre de quien encarga</dt><dd>{{ encargo.nombre }}</dd>
+        {% if encargo.correo %}<dt>Correo electrónico</dt><dd>{{ encargo.correo }}</dd>{% endif %}
         <dt>Cantidad</dt><dd>{{ encargo.unidadesApedir }}</dd>
         <dt>Fecha de retiro</dt><dd>{{ encargo.fecharetiro|date:"d/m/Y" }}</dd>
         <dt>Total en pesos chilenos</dt><dd>{{ total|pesos_chilenos }} CLP</dd>

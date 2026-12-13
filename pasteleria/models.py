@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.db.models.functions import Lower, Trim
@@ -41,7 +42,14 @@ class Producto(models.Model):
         return self.nombre
 
 class Encargos(models.Model):
-    nombre = models.CharField(max_length=50)
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='encargos',
+    )
+    nombre = models.CharField(max_length=150)
     telefono = models.CharField(max_length=15, blank=True)
     correo = models.EmailField()
     fechapedido = models.DateField()
