@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load catalogo %}
+
+{% block title %}Mis encargos | Pastelería{% endblock %}
+
+{% block extra_head %}
+<style>
+    .orders-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .orders-header h1 {
+        margin: 0;
+        font-family: Georgia, serif;
+        font-weight: 500;
+    }
+    .table-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        overflow-x: auto;
+        box-shadow: 0 16px 40px rgb(50 37 31 / 7%);
+    }
+    .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+    .orders-table th,
+    .orders-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+    }
+    .orders-table th {
+        color: var(--muted);
+        font-size: .9rem;
+        font-weight: 600;
+        background: #fcf7f2;
+    }
+    .orders-table tr:last-child td {
+        border-bottom: 0;
+    }
+    .orders-table a {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .orders-table a:hover {
+        text-decoration: underline;
+    }
+    .empty-state {
+        padding: clamp(24px, 5vw, 48px);
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+    }
+    .empty-state p {
+        color: var(--muted);
+        margin: 0 0 16px;
+    }
+    .btn-accent {
+        display: inline-block;
+        padding: 12px 20px;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section aria-labelledby="mis-encargos-title">
+    <div class="orders-header">
+        <h1 id="mis-encargos-title">Mis encargos</h1>
+    </div>
+
+    {% if encargos %}
+        <div class="table-card">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Fecha de retiro</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for encargo in encargos %}
+                    <tr>
+                        <td><a href="{% url 'comprobante' encargo.pk %}">#{{ encargo.pk }}</a></td>
+                        <td>{{ encargo.producto.nombre }}</td>
+                        <td>{{ encargo.unidadesApedir }}</td>
+                        <td>{{ encargo.fecharetiro|date:"d/m/Y" }}</td>
+                        <td>{{ encargo.total_mostrado|pesos_chilenos }} CLP</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Aún no has realizado ningún encargo.</p>
+            <a class="btn-accent" href="{% url 'catalogo' %}">Explorar catálogo</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

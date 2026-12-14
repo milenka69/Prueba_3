@@ -86,11 +86,11 @@ def encargar(request, producto_id):
         'form': form
     })
 
-
+@login_required
 @require_safe
 def comprobante(request, encargo_id):
     encargo = get_object_or_404(
-        Encargos.objects.select_related('producto'), pk=encargo_id
+        Encargos.objects.select_related('producto'), pk=encargo_id, usuario=request.user
     )
     total = encargo.total
     if total is None:
@@ -141,3 +141,16 @@ def cerrar_sesion(request):
     logout(request)
     messages.success(request, 'Has cerrado sesión correctamente.')
     return redirect('catalogo')
+
+@login_required
+@require_safe
+def mis_encargos(request):
+    """Permite a un usuario autenticado ver sus encargos realizados."""
+    encargos = Encargos.objects.filter(usuario=request.user).select_related('producto').order_by('-fechapedido')
+    for encargo in encargos:
+        if encargo.total is None:
+            encargo.total_mostrado = encargo.producto.precio * encargo.unidadesApedir
+        else:
+            encargo.total_mostrado = encargo.total
+
+    return render(request, 'mis_encargos.html', {'encargos': encargos})
