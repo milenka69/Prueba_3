@@ -1,8 +1,8 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
-from .models import Linea, Producto
-from .serializers import LineaSerializer, ProductoSerializer
+from .models import Linea, Producto, Encargos
+from .serializers import LineaSerializer, ProductoSerializer, EncargoSerializer
 
 
 class LineaListAPIView(generics.ListAPIView):
@@ -42,3 +42,31 @@ class ProductoDetailAPIView(generics.RetrieveAPIView):
     queryset = Producto.objects.filter(disponibleparaventa=True).select_related('Linea')
     serializer_class = ProductoSerializer
     permission_classes = [AllowAny]
+
+
+class EncargoListCreateAPIView(generics.ListCreateAPIView):
+     """Lista los encargos del usuario autenticado y permite crear uno nuevo."""
+     
+     serializer_class = EncargoSerializer
+     permission_classes = [IsAuthenticated]
+
+     def get_queryset(self):
+         return (
+             Encargos.objects
+             .filter(usuario=self.request.user)
+             .select_related('producto')
+             .order_by('-fecha_hora', '-pk')
+         )
+
+     def perform_create(self, serializer):
+         serializer.save(usuario=self.request.user)
+
+
+class EncargoDetailAPIView(generics.RetrieveAPIView):
+    """Detalle de un encargo propio; uno ajeno responde 404. No permite editar ni eliminar (405)."""
+
+    serializer_class = EncargoSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Encargos.objects.filter(usuario=self.request.user).select_related('producto')

@@ -19,6 +19,7 @@ from django.urls import path
 from pasteleria import api_views, views
 from django.conf import settings
 from django.conf.urls.static import static
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -33,6 +34,10 @@ urlpatterns = [
     path('api/lineas/', api_views.LineaListAPIView.as_view(), name='api_lineas'),
     path('api/productos/', api_views.ProductoListAPIView.as_view(), name='api_productos'),
     path('api/productos/<int:pk>/', api_views.ProductoDetailAPIView.as_view(), name='api_producto_detalle'),
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/encargos/', api_views.EncargoListCreateAPIView.as_view(), name='api_encargos'),
+    path('api/encargos/<int:pk>/', api_views.EncargoDetailAPIView.as_view(), name='api_encargo_detalle'),
 ]
 
 if settings.DEBUG:
