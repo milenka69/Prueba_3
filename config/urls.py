@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from pasteleria import views
+from pasteleria import api_views, views
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -30,6 +30,9 @@ urlpatterns = [
     path('inicio_sesion/', views.inicio_sesion, name = 'inicio_sesion'),
     path('cerrar_sesion/', views.cerrar_sesion, name='cerrar_sesion'),
     path('mis_encargos/', views.mis_encargos, name='mis_encargos'),
+    path('api/lineas/', api_views.LineaListAPIView.as_view(), name='api_lineas'),
+    path('api/productos/', api_views.ProductoListAPIView.as_view(), name='api_productos'),
+    path('api/productos/<int:pk>/', api_views.ProductoDetailAPIView.as_view(), name='api_producto_detalle'),
 ]
 
 if settings.DEBUG:
