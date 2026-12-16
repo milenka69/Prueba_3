@@ -32,19 +32,41 @@ class ProductoSerializer(serializers.ModelSerializer):
             'precio',
             'stock',
             'agotado',
+            'disponibleparaventa',
             'imagen',
         ]
 
     def get_agotado(self, obj):
         return obj.stock <= 0
 
+
+class ProductoUpdateSerializer(serializers.ModelSerializer):
+    """Serializador para que staff actualice precio, stock o disponibilidad."""
+
+    class Meta:
+        model = Producto
+        fields = ['precio', 'stock', 'disponibleparaventa']
+
+    def validate_precio(self, value):
+        if value < 0:
+            raise serializers.ValidationError('El precio no puede ser negativo.')
+        return value
+
+    def validate_stock(self, value):
+        if value < 0:
+            raise serializers.ValidationError('El stock no puede ser negativo.')
+        return value
+
+
 class EncargoSerializer(serializers.ModelSerializer):
     producto_nombre = serializers.CharField(source='producto.nombre', read_only=True)
+    fecharetiro = serializers.DateField(input_formats=['iso-8601', '%d/%m/%Y'])
 
     class Meta:
         model = Encargos
         fields = [
             'id',
+            'usuario',
             'producto',
             'producto_nombre',
             'unidadesApedir',
@@ -58,6 +80,7 @@ class EncargoSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             'id',
+            'usuario',
             'producto_nombre',
             'nombre',
             'correo',
@@ -80,20 +103,22 @@ class EncargoSerializer(serializers.ModelSerializer):
         producto = attrs.get('producto')
         cantidad = attrs.get('unidadesApedir')
 
-        if not producto.disponibleparaventa:
-            raise serializers.ValidationError({'producto': 'Este producto no está disponible para la venta.'})
+        if producto is not None:
+            if not producto.disponibleparaventa:
+                raise serializers.ValidationError({'producto': 'Este producto no está disponible para la venta.'})
 
-        if producto.stock <= 0:
-            raise serializers.ValidationError({'producto': 'Este producto está agotado.'})
+            if producto.stock <= 0:
+                raise serializers.ValidationError({'producto': 'Este producto está agotado.'})
 
-        if cantidad and cantidad > producto.stock:
-            raise serializers.ValidationError({
-                'unidadesApedir': f'La cantidad solicitada excede el stock disponible ({producto.stock}).'
-            })
+            if cantidad and cantidad > producto.stock:
+                raise serializers.ValidationError({
+                    'unidadesApedir': f'La cantidad solicitada excede el stock disponible ({producto.stock}).'
+                })
 
         return attrs
 
     def create(self, validated_data):
+        validated_data.pop('usuario', None)
         user = self.context['request'].user
         producto_id = validated_data['producto'].id
         cantidad = validated_data['unidadesApedir']

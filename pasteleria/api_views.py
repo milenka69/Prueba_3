@@ -1,8 +1,23 @@
-from rest_framework import generics
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework import generics, mixins
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
+from rest_framework.response import Response
 
-from .models import Linea, Producto, Encargos
-from .serializers import LineaSerializer, ProductoSerializer, EncargoSerializer
+from .models import Encargos, Linea, Producto
+from .serializers import (
+    EncargoSerializer,
+    LineaSerializer,
+    ProductoSerializer,
+    ProductoUpdateSerializer,
+)
+
+
+class ProductoDetailPermission(BasePermission):
+    """Lectura abierta (filtrada por queryset); PATCH solo para staff; DELETE llega a 405."""
+
+    def has_permission(self, request, view):
+        if request.method in ('GET', 'HEAD', 'OPTIONS', 'DELETE'):
+            return True
+        return bool(request.user and request.user.is_authenticated and request.user.is_staff)
 
 
 class LineaListAPIView(generics.ListAPIView):
@@ -14,13 +29,18 @@ class LineaListAPIView(generics.ListAPIView):
 
 
 class ProductoListAPIView(generics.ListAPIView):
-    """Lista pública de productos disponibles con filtros por línea y nombre."""
+    """Lista de productos: el público ve disponibles; staff autenticado ve todos."""
 
     serializer_class = ProductoSerializer
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        queryset = Producto.objects.filter(disponibleparaventa=True).select_related('Linea')
+        if self.request.user and self.request.user.is_authenticated and self.request.user.is_staff:
+            queryset = Producto.objects.all()
+        else:
+            queryset = Producto.objects.filter(disponibleparaventa=True)
+
+        queryset = queryset.select_related('Linea')
         linea_id = self.request.query_params.get('linea', '').strip()
         buscar = self.request.query_params.get('buscar', '').strip()
 
@@ -36,30 +56,53 @@ class ProductoListAPIView(generics.ListAPIView):
         return queryset.order_by('nombre')
 
 
-class ProductoDetailAPIView(generics.RetrieveAPIView):
-    """Detalle público de un producto disponible."""
+class ProductoDetailAPIView(
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    generics.GenericAPIView,
+):
+    """Detalle de producto (público: solo disponibles; staff: todos) y PATCH exclusivo para staff."""
 
-    queryset = Producto.objects.filter(disponibleparaventa=True).select_related('Linea')
-    serializer_class = ProductoSerializer
-    permission_classes = [AllowAny]
+    http_method_names = ['get', 'patch', 'head', 'options']
+    permission_classes = [ProductoDetailPermission]
+
+    def get_queryset(self):
+        queryset = Producto.objects.select_related('Linea')
+        if self.request.user and self.request.user.is_authenticated and self.request.user.is_staff:
+            return queryset
+        return queryset.filter(disponibleparaventa=True)
+
+    def get_serializer_class(self):
+        if self.request.method == 'PATCH':
+            return ProductoUpdateSerializer
+        return ProductoSerializer
+
+    def get(self, request, *args, **kwargs):
+        return self.retrieve(request, *args, **kwargs)
+
+    def patch(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(
+            ProductoSerializer(instance, context=self.get_serializer_context()).data
+        )
 
 
 class EncargoListCreateAPIView(generics.ListCreateAPIView):
-     """Lista los encargos del usuario autenticado y permite crear uno nuevo."""
-     
-     serializer_class = EncargoSerializer
-     permission_classes = [IsAuthenticated]
+    """Lista los encargos del usuario autenticado y permite crear uno nuevo."""
 
-     def get_queryset(self):
-         return (
-             Encargos.objects
-             .filter(usuario=self.request.user)
-             .select_related('producto')
-             .order_by('-fecha_hora', '-pk')
-         )
+    serializer_class = EncargoSerializer
+    permission_classes = [IsAuthenticated]
 
-     def perform_create(self, serializer):
-         serializer.save(usuario=self.request.user)
+    def get_queryset(self):
+        return (
+            Encargos.objects
+            .filter(usuario=self.request.user)
+            .select_related('producto')
+            .order_by('-fecha_hora', '-pk')
+        )
 
 
 class EncargoDetailAPIView(generics.RetrieveAPIView):
